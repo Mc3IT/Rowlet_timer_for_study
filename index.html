@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rowlet Lv. 0 — Focus Timer 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,700;0,800;1,700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Canvas 3D Three.js -->
+    <div id="viewport-wrap">
+      <canvas id="scene-canvas"></canvas>
+      <div id="scanlines-overlay" class="scanlines is-on"></div>
+      <div id="vignette-overlay"></div>
+      <!-- Overlay galleggiante per Zzz / ! / ★ proiettato dal 3D o posizionato sopra Rowlet -->
+      <div id="mood-fx-layer" aria-hidden="true"></div>
+      <!-- Flash Level Up -->
+      <div id="levelup-banner" aria-live="polite">
+        <span class="lu-kicker">LEVEL UP!</span>
+        <span class="lu-title" id="levelup-text">Rowlet sale al Lv. 1!</span>
+      </div>
+    </div>
+
+    <!-- HUD Pokémon Ultrasole / Ultraluna -->
+    <div id="hud">
+      <!-- Riga Superiore -->
+      <div class="hud-top">
+        <!-- Scheda Pokémon USUM -->
+        <section class="usum-plate" aria-label="Stato Rowlet">
+          <div class="plate-head">
+            <div class="plate-name-wrap">
+              <span class="status-dot" id="status-dot" title="Stato"></span>
+              <h1 id="rowlet-title">Rowlet <span class="lv-tag">Lv.<span id="rowlet-level">0</span></span></h1>
+            </div>
+            <span class="mood-badge" id="mood-badge">SVEGLIO</span>
+          </div>
+
+          <div class="hp-row">
+            <span class="bar-label hp-label">HP</span>
+            <div class="bar-track hp-track">
+              <div class="bar-fill hp-fill" id="hp-fill" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="plate-meta">
+            <span class="exp-wrap">
+              <span class="bar-label exp-label">EXP</span>
+              <span class="bar-track exp-track">
+                <span class="bar-fill exp-fill" id="exp-fill" style="width: 0%;"></span>
+              </span>
+            </span>
+            <span id="hp-text">0 / 25 min</span>
+          </div>
+        </section>
+
+        <!-- Banner Timer Centrale -->
+        <section class="timer-banner" aria-label="Timer Focus">
+          <div class="timer-display" id="timer-display">25:00</div>
+          <div class="timer-sub" id="timer-sub">IN ATTESA</div>
+        </section>
+
+        <!-- Orario / Atmosfera -->
+        <section class="clock-panel" aria-label="Orario del bosco">
+          <div class="clock-top">
+            <span class="clock-time" id="clock-display">08:30</span>
+            <span class="clock-label" id="clock-period">MATTINO</span>
+          </div>
+          <div class="time-buttons" role="group" aria-label="Cambia orario">
+            <button type="button" class="time-btn is-active" data-time="morning" title="Mattino (08:30)">☀</button>
+            <button type="button" class="time-btn" data-time="sunset" title="Tramonto (18:45)">🌇</button>
+            <button type="button" class="time-btn" data-time="night" title="Notte (22:30)">🌙</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Riga Inferiore -->
+      <div class="hud-bottom">
+        <!-- Box Dialogo Pokémon USUM -->
+        <section class="dialog-box" aria-live="polite">
+          <p id="dialog-text">Rowlet si guarda intorno nel nido. Pronto per una sessione di focus?</p>
+          <span class="dialog-caret" aria-hidden="true">▼</span>
+        </section>
+
+        <!-- Griglia 4 Comandi USUM -->
+        <nav class="command-grid" aria-label="Comandi principali">
+          <button type="button" class="usum-btn btn-fight" id="btn-start-stop">
+            <span class="btn-icon">▶</span>
+            <span class="btn-copy">
+              <strong id="start-stop-label">INIZIA</strong>
+              <small id="start-stop-sub">Focus + Schermo int.</small>
+            </span>
+          </button>
+
+          <button type="button" class="usum-btn btn-bag" id="btn-duration">
+            <span class="btn-icon">⏱</span>
+            <span class="btn-copy">
+              <strong>DURATA</strong>
+              <small id="duration-btn-sub">25 min</small>
+            </span>
+          </button>
+
+          <button type="button" class="usum-btn btn-pokemon" id="btn-music">
+            <span class="btn-icon">♪</span>
+            <span class="btn-copy">
+              <strong>MUSICA</strong>
+              <small id="music-btn-sub">Ambient &amp; Spotify</small>
+            </span>
+          </button>
+
+          <button type="button" class="usum-btn btn-run" id="btn-options">
+            <span class="btn-icon">⚙</span>
+            <span class="btn-copy">
+              <strong>OPZIONI</strong>
+              <small id="options-btn-sub">PS1 • Luce • Info</small>
+            </span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Drawer DURATA -->
+    <aside class="drawer" id="drawer-duration" aria-hidden="true">
+      <div class="drawer-head">
+        <h2>⏱ DURATA FOCUS</h2>
+        <button type="button" class="drawer-close" data-close="drawer-duration" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="drawer-body">
+        <p class="drawer-note">Scegli da 1 minuto fino a oltre 8 ore di concentrazione.</p>
+        <div class="preset-grid" id="duration-presets"></div>
+
+        <div class="custom-duration">
+          <h3>Durata personalizzata</h3>
+          <div class="custom-row">
+            <label>
+              <span>Ore</span>
+              <input type="number" id="custom-hours" min="0" max="24" value="0" />
+            </label>
+            <label>
+              <span>Minuti</span>
+              <input type="number" id="custom-minutes" min="0" max="59" value="25" />
+            </label>
+            <button type="button" class="pill-btn accent" id="apply-custom-duration">Applica</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Drawer MUSICA (ambient + Spotify persistente) -->
+    <aside class="drawer drawer-music" id="drawer-music" aria-hidden="true">
+      <div class="drawer-head">
+        <h2>♪ MUSICA &amp; AMBIENT</h2>
+        <button type="button" class="drawer-close" data-close="drawer-music" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="audio-section">
+          <div class="section-row">
+            <h3>Suoni della foresta</h3>
+            <button type="button" class="pill-btn" id="btn-mute-ambient">Mute OFF</button>
+          </div>
+          <div class="ambient-list" id="ambient-controls"></div>
+        </div>
+
+        <div class="audio-section spotify-section">
+          <h3>Spotify Embed</h3>
+          <p class="drawer-note">Incolla qualsiasi link o URI Spotify (playlist, album, brano). La musica continua anche chiudendo questo pannello.</p>
+          <div class="spotify-presets" id="spotify-presets"></div>
+          <div class="spotify-input-row">
+            <input type="text" id="spotify-url-input" placeholder="https://open.spotify.com/playlist/..." />
+            <button type="button" class="pill-btn accent" id="btn-load-spotify">Carica</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Container Spotify SEMPRE montato nel DOM (evita interruzioni audio) -->
+    <div id="spotify-dock" class="is-hidden" aria-label="Player Spotify">
+      <div id="spotify-frame-wrap">
+        <iframe
+          id="spotify-iframe"
+          title="Spotify Player"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          src="https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0">
+        </iframe>
+      </div>
+    </div>
+
+    <!-- Drawer OPZIONI -->
+    <aside class="drawer" id="drawer-options" aria-hidden="true">
+      <div class="drawer-head">
+        <h2>⚙ OPZIONI PS1 &amp; INFO</h2>
+        <button type="button" class="drawer-close" data-close="drawer-options" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="option-group">
+          <label class="option-label">Risoluzione interna PS1</label>
+          <div class="seg-buttons" id="res-buttons">
+            <button type="button" class="seg-btn" data-res="240p">240p</button>
+            <button type="button" class="seg-btn is-active" data-res="360p">360p</button>
+            <button type="button" class="seg-btn" data-res="sharp">Nitido</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="slider-head">
+            <label for="brightness-slider">Luminosità scena</label>
+            <span id="brightness-val">1.00×</span>
+          </div>
+          <input type="range" id="brightness-slider" min="0.60" max="1.30" step="0.05" value="1.00" />
+        </div>
+
+        <div class="option-toggles">
+          <label class="toggle-row">
+            <span>Tremolio vertici PS1</span>
+            <input type="checkbox" id="toggle-jitter" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Scanlines CRT</span>
+            <input type="checkbox" id="toggle-scanlines" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Auto full-screen all'avvio</span>
+            <input type="checkbox" id="toggle-autofull" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Effetti sonori 8-bit</span>
+            <input type="checkbox" id="toggle-sfx" checked />
+          </label>
+        </div>
+
+        <div class="option-actions">
+          <button type="button" class="pill-btn" id="btn-recenter">Ricentra camera</button>
+          <button type="button" class="pill-btn" id="btn-fullscreen">Schermo intero</button>
+        </div>
+
+        <div class="stats-box">
+          <h3>Statistiche Allenatore</h3>
+          <div class="stats-grid">
+            <div><span class="stat-val" id="stat-sessions">0</span><span class="stat-lbl">Sessioni (Lv.)</span></div>
+            <div><span class="stat-val" id="stat-minutes">0m</span><span class="stat-lbl">Tempo totale</span></div>
+            <div><span class="stat-val" id="stat-interrupted">0</span><span class="stat-lbl">Sveglie brusch.</span></div>
+          </div>
+          <button type="button" class="pill-btn danger-ghost" id="btn-reset-stats">Azzera livello e statistiche</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Modale conferma interruzione (sveglia Rowlet!) -->
+    <div id="stop-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="stop-modal-title">
+      <div class="modal-card">
+        <h2 id="stop-modal-title">Vuoi davvero svegliare Rowlet?</h2>
+        <p>Se interrompi ora il timer, Rowlet si sveglierà di soprassalto e si arrabbierà con te!</p>
+        <div class="modal-actions">
+          <button type="button" class="pill-btn" id="btn-cancel-stop">Lascialo dormire</button>
+          <button type="button" class="pill-btn danger" id="btn-confirm-stop">Sì, interrompi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r128 con fallback automatico -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    if (typeof THREE === "undefined") {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Moduli applicazione (nessun bundler richiesto) -->
+  <script src="js/config-loader.js"></script>
+  <script src="js/rowlet.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
