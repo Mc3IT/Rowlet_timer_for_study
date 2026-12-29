@@ -1,0 +1,38 @@
+{
+  "awake": [
+    "Rowlet si guarda intorno nel nido. Pronto per una sessione di focus?",
+    "Rowlet sistema il papillon di foglie. Scegli la durata e premi INIZIA!",
+    "Tutto tranquillo nella tana. Quando avvii il timer Rowlet si appisola.",
+    "Rowlet ha sistemato la Poké Ball e aspetta che inizi a studiare!"
+  ],
+  "focusStart": [
+    "Shhh... Rowlet si è addormentato profondamente. Non interrompere il timer!",
+    "Zzz... Rowlet sogna Baccarance dorate. Buon focus!",
+    "Modalità silenzio attiva: Rowlet dorme beato nel suo albero scavato."
+  ],
+  "focusMid": [
+    "Zzz... {min} min già passati! Rowlet è ancora nel mondo dei sogni.",
+    "Ottimo ritmo! Non svegliare Rowlet proprio adesso.",
+    "La barra HP sale piano piano... continua così!"
+  ],
+  "interrupted": [
+    "HEY! Hai svegliato Rowlet di soprassalto! Non è per niente contento...",
+    "Rowlet sbatte le ali infuriato! Il pisolino era sacro!",
+    "Uff! Hai interrotto la sessione prima del tempo. Rowlet ti fissa male."
+  ],
+  "completed": [
+    "Sessione completata! Rowlet si sveglia riposato ed è salito al Lv. {lv}!",
+    "Evviva! {min} minuti portati a termine! Rowlet festeggia nel nido (Lv. {lv}).",
+    "Grande focus! Rowlet ha recuperato tutte le forze ed è ora Lv. {lv}!"
+  ],
+  "poke": [
+    "Hoo! Rowlet saltella felice nel nido!",
+    "Rowlet inclina la testa con aria curiosa.",
+    "Rowlet arruffa le piume e ti saluta con un battito d'ali!"
+  ],
+  "timeChange": {
+    "morning": "È spuntato il sole nella radura! Buongiorno da Rowlet.",
+    "sunset": "Il cielo si tinge d'arancio... si accendono le lucine nella tana!",
+    "night": "Scende la notte sul bosco: le lucciole illuminano il nido di Rowlet."
+  }
+}

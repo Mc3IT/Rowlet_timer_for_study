@@ -1,0 +1,33 @@
+{
+  "note": "Puoi aggiungere o sostituire qualsiasi playlist usando l'ID finale del link Spotify.",
+  "presets": [
+    {
+      "id": "lofi-beats",
+      "title": "Lofi Beats",
+      "subtitle": "Classic chill focus",
+      "type": "playlist",
+      "spotifyId": "37i9dQZF1DWWQRwui0ExPn"
+    },
+    {
+      "id": "peaceful-piano",
+      "title": "Peaceful Piano",
+      "subtitle": "Piano leggero per studiare",
+      "type": "playlist",
+      "spotifyId": "37i9dQZF1DX4sWSpwq3LiO"
+    },
+    {
+      "id": "instrumental-study",
+      "title": "Instrumental Study",
+      "subtitle": "Concentrazione profonda",
+      "type": "playlist",
+      "spotifyId": "37i9dQZF1DX9sIqqvKsjG8"
+    },
+    {
+      "id": "ambient-relax",
+      "title": "Ambient Relaxation",
+      "subtitle": "Atmosfera bosco serena",
+      "type": "playlist",
+      "spotifyId": "37i9dQZF1DX3Ogo9pFvBkY"
+    }
+  ]
+}
